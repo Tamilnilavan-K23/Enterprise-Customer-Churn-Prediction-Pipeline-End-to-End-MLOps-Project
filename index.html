@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer Churn Prediction - End-to-End MLOps Project</title>
+  <meta name="description" content="XGBoost churn model with FastAPI, Docker, MLflow and GitHub Actions. Try it live in your browser.">
+  <style>
+    :root { --bg: #fff; --card: #f6f7fb; --text: #14162b; --muted: #555a75; --line: #e2e4ef; --accent: #4f46e5; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0f1020; --card: #181a30; --text: #eef0ff; --muted: #a9aecb; --line: #2b2e4a; --accent: #6366f1; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    main, header > div, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    header { background: linear-gradient(135deg, #312e81, #6d28d9); color: #fff; padding: 64px 0 56px; }
+    h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.15; margin: 0 0 16px; }
+    header p { font-size: 18px; max-width: 640px; margin: 0 0 28px; opacity: 0.92; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+    .button { display: inline-block; padding: 13px 24px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 2px solid #fff; color: #fff; }
+    .button.primary { background: #fff; color: #312e81; }
+    .button:hover, .button:focus-visible { transform: translateY(-1px); box-shadow: 0 4px 14px #0004; }
+    h2 { margin: 48px 0 16px; font-size: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .number { display: block; font-size: 32px; font-weight: 700; color: var(--accent); }
+    .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0; list-style: none; }
+    .flow li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; font-size: 15px; }
+    .flow li:not(:last-child)::after { content: "\2192"; margin-left: 14px; color: var(--accent); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+    .tags li { border: 1px solid var(--accent); border-radius: 999px; padding: 4px 14px; font-size: 14px; }
+    .note { color: var(--muted); font-size: 14px; }
+    figure { margin: 0; }
+    img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+    footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 24px; padding-bottom: 40px; }
+    footer a { color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Which telecom customers are about to leave?</h1>
+      <p>An end-to-end machine learning project that predicts customer churn: from raw data to a tested, containerized prediction service with an automated pipeline.</p>
+      <div class="buttons">
+        <a class="button primary" href="demo/">&#9654; Try the live demo</a>
+        <a class="button" href="https://github.com/Tamilnilavan-K23/Enterprise-Customer-Churn-Prediction-Pipeline-End-to-End-MLOps-Project">View the code on GitHub</a>
+        <a class="button" href="https://www.linkedin.com/in/tamilnilavan23">Connect on LinkedIn</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2>At a glance</h2>
+    <div class="grid">
+      <div class="card"><span class="number">7,043</span><p>customer records in the dataset</p></div>
+      <div class="card"><span class="number">0.84</span><p>ROC AUC on the 20% test split</p></div>
+      <div class="card"><span class="number">64</span><p>automated API test cases</p></div>
+      <div class="card"><span class="number">10,043</span><p>inputs on which the browser demo matched the Python model's prediction</p></div>
+    </div>
+
+    <h2>Why it matters</h2>
+    <p>Spotting customers who are likely to leave gives a retention team time to act, for example with a better contract offer, before the customer is gone.</p>
+
+    <h2>How it works</h2>
+    <ul class="flow">
+      <li>Raw data</li>
+      <li>Validation</li>
+      <li>Feature engineering</li>
+      <li>XGBoost training</li>
+      <li>FastAPI + Gradio</li>
+      <li>Docker</li>
+      <li>AWS ECS Fargate</li>
+    </ul>
+
+    <h2>What I built</h2>
+    <div class="grid">
+      <div class="card"><h3>Model</h3><p>Data validation with Great Expectations and an XGBoost classifier, with experiments tracked in MLflow.</p></div>
+      <div class="card"><h3>Service</h3><p>A FastAPI prediction endpoint with strict input validation, plus a Gradio web interface.</p></div>
+      <div class="card"><h3>Pipeline</h3><p>GitHub Actions runs linting and tests, then builds the Docker image and pushes it to Docker Hub.</p></div>
+      <div class="card"><h3>Cloud</h3><p>Deployment on AWS ECS Fargate behind an Application Load Balancer, with CloudWatch logs.</p></div>
+    </div>
+
+    <h2>The full service</h2>
+    <figure>
+      <img src="assets/gradio-ui.png" width="1284" height="1060" loading="lazy"
+           alt="Gradio web interface of the churn predictor, with customer detail fields and a prediction box">
+      <figcaption class="note">The Gradio interface served by FastAPI, captured from a local run.</figcaption>
+    </figure>
+
+    <h2>A bug worth talking about</h2>
+    <div class="card">
+      <p>Automated tests showed that the prediction service encoded one customer at a time differently from training. As a result, 21 features, including contract type and internet service, were always zero and never influenced a prediction. I fixed the encoding and added a test that compares training and serving features, so the mismatch fails the pipeline if it returns.</p>
+    </div>
+
+    <h2>Tech stack</h2>
+    <ul class="tags">
+      <li>Python</li><li>pandas</li><li>XGBoost</li><li>scikit-learn</li><li>MLflow</li><li>Great Expectations</li>
+      <li>FastAPI</li><li>Gradio</li><li>pytest</li><li>Docker</li><li>GitHub Actions</li><li>AWS</li>
+    </ul>
+
+    <p class="note">The AWS service is not kept running, to avoid hosting costs. The live demo runs the same trained model directly in your browser.</p>
+  </main>
+
+  <footer>
+    <a href="demo/">Try the live demo</a> &nbsp;|&nbsp;
+    <a href="https://github.com/Tamilnilavan-K23/Enterprise-Customer-Churn-Prediction-Pipeline-End-to-End-MLOps-Project">Source code</a> &nbsp;|&nbsp;
+    <a href="https://www.linkedin.com/in/tamilnilavan23">LinkedIn</a>
+  </footer>
+</body>
+</html>
