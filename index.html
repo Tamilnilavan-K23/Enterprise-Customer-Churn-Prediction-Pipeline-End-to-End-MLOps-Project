@@ -26,9 +26,7 @@
     .card h3 { margin: 0 0 6px; font-size: 16px; }
     .card p { margin: 0; color: var(--muted); font-size: 15px; }
     .number { display: block; font-size: 32px; font-weight: 700; color: var(--accent); }
-    .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0; list-style: none; }
-    .flow li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; font-size: 15px; }
-    .flow li:not(:last-child)::after { content: "\2192"; margin-left: 14px; color: var(--accent); }
+    main h3 { margin: 24px 0 10px; font-size: 17px; }
     .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
     .tags li { border: 1px solid var(--accent); border-radius: 999px; padding: 4px 14px; font-size: 14px; }
     .note { color: var(--muted); font-size: 14px; }
@@ -63,16 +61,26 @@
     <h2>Why it matters</h2>
     <p>Spotting customers who are likely to leave gives a retention team time to act, for example with a better contract offer, before the customer is gone.</p>
 
-    <h2>How it works</h2>
-    <ul class="flow">
-      <li>Raw data</li>
-      <li>Validation</li>
-      <li>Feature engineering</li>
-      <li>XGBoost training</li>
-      <li>FastAPI + Gradio</li>
-      <li>Docker</li>
-      <li>AWS ECS Fargate</li>
-    </ul>
+    <h2>System architecture</h2>
+    <p class="note">Select a diagram to open it at full size.</p>
+
+    <h3>Full system: training, CI/CD and AWS</h3>
+    <figure>
+      <a href="assets/architecture-aws.png" target="_blank" rel="noopener">
+        <img src="assets/architecture-aws.png" width="1754" height="897" loading="lazy"
+             alt="Architecture in three lanes. Training: CSV data, preprocessing, validation, feature engineering, XGBoost, MLflow, saved model. CI/CD: GitHub Actions runs flake8, pytest and check scripts, builds a Docker image and pushes it to Docker Hub, followed by a manual update of AWS ECS Fargate. Requests: user, load balancer, target group, container with FastAPI, Gradio and the model. The response returns through the load balancer, and logs go to CloudWatch.">
+      </a>
+      <figcaption class="note">How the model is trained, tested, packaged and served on AWS.</figcaption>
+    </figure>
+
+    <h3>Live demo: runs in your browser</h3>
+    <figure>
+      <a href="assets/architecture-browser.png" target="_blank" rel="noopener">
+        <img src="assets/architecture-browser.png" width="2075" height="758" loading="lazy"
+             alt="Browser demo architecture. The XGBoost model is exported to model.json and published with GitHub Pages. The visitor's browser downloads the files, encodes the customer details into 30 features, evaluates 301 decision trees and applies a sigmoid function to predict churn.">
+      </a>
+      <figcaption class="note">The same model, exported to JSON and evaluated with JavaScript. No prediction server.</figcaption>
+    </figure>
 
     <h2>What I built</h2>
     <div class="grid">
