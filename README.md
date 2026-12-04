@@ -79,4 +79,4 @@ The suite has 64 test cases (all passing) in `tests/test_api.py`, run against th
 - Failure handling: a model error returns HTTP 500 without leaking internal details.
 - Training/serving consistency: 50 raw dataset rows must encode identically in both pipelines, and `SeniorCitizen` must reach the model.
 
-GitHub Actions runs the suite on pushes and pull requests to `main`/`master`; the Docker build and push job starts only if it passes.
+GitHub Actions runs flake8 and the suite on pushes and pull requests to `main`/`master`; the Docker build and push job starts only if it passes.

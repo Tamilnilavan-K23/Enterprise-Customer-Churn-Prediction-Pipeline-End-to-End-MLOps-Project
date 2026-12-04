@@ -1,3 +1,4 @@
 # Test-only dependencies. Versions match the pins in requirements.txt.
 pytest==8.3.2
 httpx==0.28.1
+flake8==7.5.0
