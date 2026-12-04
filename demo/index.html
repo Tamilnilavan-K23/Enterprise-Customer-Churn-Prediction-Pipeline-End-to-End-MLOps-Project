@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telco Customer Churn Predictor - Live Demo</title>
+  <style>
+    :root { color-scheme: light dark; --line: #8885; --accent: #4f46e5; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; max-width: 880px; margin: 0 auto; padding: 24px 16px; line-height: 1.5; }
+    h1 { margin-bottom: 4px; }
+    fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 16px; padding: 12px 16px 16px; }
+    legend { font-weight: 600; padding: 0 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    label { display: flex; flex-direction: column; font-size: 14px; gap: 4px; }
+    select, input, button { font: inherit; padding: 8px; border-radius: 6px; border: 1px solid var(--line); }
+    button { cursor: pointer; }
+    button[type=submit] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    #result { margin-top: 16px; padding: 16px; border-radius: 8px; border: 2px solid var(--line); font-size: 18px; }
+    #result.high { border-color: #dc2626; }
+    #result.low { border-color: #16a34a; }
+    .note { font-size: 14px; opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <h1>Telco Customer Churn Predictor</h1>
+  <p class="note">
+    The project's trained XGBoost model, running entirely in your browser. Nothing you enter is sent to a server.
+    The full service (FastAPI, Gradio, Docker) is not kept running on AWS, to avoid hosting costs.
+    <a href="https://github.com/Tamilnilavan-K23/Enterprise-Customer-Churn-Prediction-Pipeline-End-to-End-MLOps-Project">Source code</a>
+  </p>
+
+  <form id="form">
+    <fieldset><legend>Customer</legend><div class="grid" id="customer"></div></fieldset>
+    <fieldset><legend>Services</legend><div class="grid" id="services"></div></fieldset>
+    <fieldset><legend>Account</legend><div class="grid" id="account"></div></fieldset>
+    <div class="actions">
+      <button type="submit" id="submit" disabled>Predict churn</button>
+      <button type="button" id="high">High-risk example</button>
+      <button type="button" id="low">Low-risk example</button>
+    </div>
+  </form>
+
+  <div id="result" role="status" aria-live="polite">Loading model...</div>
+
+  <script src="predict.js"></script>
+  <script>
+    const YES_NO = ["Yes", "No"];
+    const ADD_ON = ["Yes", "No", "No internet service"];
+    // [field, label, options]; options === null means a number input
+    const FIELDS = {
+      customer: [
+        ["gender", "Gender", ["Male", "Female"]],
+        ["SeniorCitizen", "Senior citizen", [["0", "No"], ["1", "Yes"]]],
+        ["Partner", "Partner", YES_NO],
+        ["Dependents", "Dependents", YES_NO],
+      ],
+      services: [
+        ["PhoneService", "Phone service", YES_NO],
+        ["MultipleLines", "Multiple lines", ["Yes", "No", "No phone service"]],
+        ["InternetService", "Internet service", ["DSL", "Fiber optic", "No"]],
+        ["OnlineSecurity", "Online security", ADD_ON],
+        ["OnlineBackup", "Online backup", ADD_ON],
+        ["DeviceProtection", "Device protection", ADD_ON],
+        ["TechSupport", "Tech support", ADD_ON],
+        ["StreamingTV", "Streaming TV", ADD_ON],
+        ["StreamingMovies", "Streaming movies", ADD_ON],
+      ],
+      account: [
+        ["Contract", "Contract", ["Month-to-month", "One year", "Two year"]],
+        ["PaperlessBilling", "Paperless billing", YES_NO],
+        ["PaymentMethod", "Payment method",
+          ["Electronic check", "Mailed check", "Bank transfer (automatic)", "Credit card (automatic)"]],
+        ["tenure", "Tenure (months)", null],
+        ["MonthlyCharges", "Monthly charges ($)", null],
+        ["TotalCharges", "Total charges ($)", null],
+      ],
+    };
+
+    // Same examples as the Gradio UI
+    const EXAMPLES = {
+      high: {
+        gender: "Female", SeniorCitizen: "0", Partner: "No", Dependents: "No", PhoneService: "Yes",
+        MultipleLines: "No", InternetService: "Fiber optic", OnlineSecurity: "No", OnlineBackup: "No",
+        DeviceProtection: "No", TechSupport: "No", StreamingTV: "Yes", StreamingMovies: "Yes",
+        Contract: "Month-to-month", PaperlessBilling: "Yes", PaymentMethod: "Electronic check",
+        tenure: 1, MonthlyCharges: 85, TotalCharges: 85,
+      },
+      low: {
+        gender: "Male", SeniorCitizen: "0", Partner: "Yes", Dependents: "Yes", PhoneService: "Yes",
+        MultipleLines: "Yes", InternetService: "DSL", OnlineSecurity: "Yes", OnlineBackup: "Yes",
+        DeviceProtection: "Yes", TechSupport: "Yes", StreamingTV: "No", StreamingMovies: "No",
+        Contract: "Two year", PaperlessBilling: "No", PaymentMethod: "Credit card (automatic)",
+        tenure: 60, MonthlyCharges: 45, TotalCharges: 2700,
+      },
+    };
+
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+    let model = null;
+
+    for (const [group, fields] of Object.entries(FIELDS)) {
+      for (const [name, text, options] of fields) {
+        const label = document.createElement("label");
+        label.textContent = text;
+        const control = document.createElement(options ? "select" : "input");
+        control.name = name;
+        if (options) {
+          for (const option of options) {
+            const [value, shown] = Array.isArray(option) ? option : [option, option];
+            control.add(new Option(shown, value));
+          }
+        } else {
+          control.type = "number";
+          control.min = "0";
+          control.step = name === "tenure" ? "1" : "any";
+          control.required = true;
+        }
+        label.appendChild(control);
+        document.getElementById(group).appendChild(label);
+      }
+    }
+
+    function fill(example) {
+      for (const [name, value] of Object.entries(example)) form.elements[name].value = value;
+    }
+
+    function predict() {
+      if (!model || !form.reportValidity()) return;
+      const customer = Object.fromEntries(new FormData(form));
+      const probability = ChurnModel.predictProbability(customer, model);
+      // 0.5 matches model.predict() in the API
+      const churn = probability > 0.5;
+      result.className = churn ? "high" : "low";
+      result.textContent = (churn ? "Likely to churn" : "Not likely to churn") +
+        " (churn score " + (probability * 100).toFixed(1) + "%)";
+    }
+
+    form.addEventListener("submit", (event) => { event.preventDefault(); predict(); });
+    form.addEventListener("input", () => {
+      result.className = "";
+      result.textContent = "Press \"Predict churn\" to update the result.";
+    });
+    for (const key of Object.keys(EXAMPLES)) {
+      document.getElementById(key).addEventListener("click", () => { fill(EXAMPLES[key]); predict(); });
+    }
+
+    fill(EXAMPLES.high);
+    fetch("model.json")
+      .then((response) => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then((loaded) => {
+        model = loaded;
+        document.getElementById("submit").disabled = false;
+        predict();
+      })
+      .catch((error) => { result.textContent = "Could not load the model: " + error.message; });
+  </script>
+</body>
+</html>
