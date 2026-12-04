@@ -61,3 +61,22 @@ Local testing vs. prod paths
 
 - Cause: MLflow artifact URIs differ locally vs. in container.
 - Fixes: For local dev, load via direct ./mlruns/.../artifacts/model; in prod, container loads the packaged model path used at build time.
+
+### Testing
+
+Run from the project root (Python 3.11):
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+pytest -v
+```
+
+The suite has 64 test cases (all passing) in `tests/test_api.py`, run against the same committed model that the Docker image ships:
+
+- Endpoints: `/` redirect, `/health`, `/ui`, and valid `/predict` requests.
+- Request validation (422): missing fields, wrong types, empty or malformed bodies, unknown categories, negative numbers, NaN and Infinity.
+- Edge values: zero and very large numbers.
+- Failure handling: a model error returns HTTP 500 without leaking internal details.
+- Training/serving consistency: 50 raw dataset rows must encode identically in both pipelines, and `SeniorCitizen` must reach the model.
+
+GitHub Actions runs the suite on pushes and pull requests to `main`/`master`; the Docker build and push job starts only if it passes.
